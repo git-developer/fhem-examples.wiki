@@ -114,7 +114,12 @@ attr   counter userReadings\
 ```
 
 ## Bekannte Probleme
+### Ausreißer
 Es kann passieren, dass ein FHEM-Modul die Messung eines S0-Signals verzögert. Es erscheint dann später im Log, und Berechnungen, die auf dem Zeitstempel basieren (z.B. die Ermittlung des Stroms (W) aus der Energie (Wh)) werden verfälscht. Ein Extrembeispiel ist ein Backup von FHEM im laufenden Betrieb. Eine Fritz!Box 7390 hat in einem Test dafür ca. 20 Minuten gebraucht. Einige S0-Signale wurden gepuffert und nach 20 Minuten verarbeitet (mit den verspäteten Zeitstempeln). Die meisten Signale sind aber verloren gegangen. Auch das Zeichnen von Diagrammen kann eine Verzögerung von einigen Sekunden bedeuten. 
+### Verbindungsprobleme
+* USB: Ist das Kabel zwischen Arduino und Host-Rechner zu lang und/oder nicht ausreichend geschirmt, kann es zu Verbindungsabbrüchen kommen.
+* Ethernet: Durch die Ethernet-Unterstützung wird der Arduino-Sketch leicht sehr groß. Wenn zu wenig freier Speicher zur Verfügung steht, kann der Arduino sich instabil verhalten. Zu beachten ist, dass sowohl IP- als auch MAC-Adresse korrekt eingetragen sind und die Verbindung zwischen Arudino und Host-Rechner nicht durch eine Firewall o.ä. verhindert wird. Befindet sich ein Router zwischen den Geräten, kann ein Portforwarding-Eintrag notwendig sein.
+
 
 ## Links
 * Ursprung dieses Artikels: [Wie kann ich einige S0-Zähler mit fhem auf einer Fritz!Box 7390 auslesen?](http://forum.fhem.de/index.php/topic,13155.0.html)
