@@ -29,7 +29,7 @@ Zunächst wird der Rauchmelder gemäß Anleitung durch zweimaliges Drücken auf 
 
 Was sagt mir das? SIGNALduino hat eine Nachricht empfangen und das RF21-Protokoll entdeckt. Es gibt in meiner FHEM-Installation kein Modul, das sich dafür zuständig fühlt, deshalb übernimmt `SIGNALduino_unknown`. 
 
-###FHEM-Device anlegen
+### FHEM-Device anlegen
 Ich kann jetzt entweder ein eigenes FHEM-Modul für meine Rauchmelder schreiben - aufwändig. Oder ich greife [wie von Sidey beschrieben](http://forum.fhem.de/index.php/topic,43346.msg354312.html#msg354312) auf das vorhandene Modul *DOIF* zurück:
 ```
 define rauchmelder_1 DOIF ([sduino:&DMSG] =~ "u13#803A47") ()
@@ -41,6 +41,6 @@ Bedeutung: jedesmal, wenn das Gerät `sduino` sein internes Reading `DMSG` mit d
 
 Der letzte Schritt ist nur notwendig, wenn es noch kein passendes FHEM-Modul zum eingebundenen Gerät gibt. Bei einem Druck auf die Fernbedienung meiner Baumarkt-Funksteckdosen zum Beispiel werden passende IT-Devices automatisch angelegt.
 
-###Links
+### Links
 * Ursprung dieses Artikels: [Protokoll-Analyse: Rauchmelder Flamingo FA20RF (KD101)](http://forum.fhem.de/index.php?topic=30125)
 * [SIGNALduino im FHEM-Wiki](http://www.fhemwiki.de/wiki/SIGNALduino)
