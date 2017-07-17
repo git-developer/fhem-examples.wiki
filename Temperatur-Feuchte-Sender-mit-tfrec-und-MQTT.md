@@ -1,6 +1,6 @@
 # Temperatur/Feuchte-Sender mit tfrec und MQTT
 
-Dieser Artikel beschreibt den Empfang von Temperatur/Feuchte-Sendern in FHEM. Dabei liegt der Fokus auf dem einfachsten Fall: Hard- und Software laufen gemeinsam auf einem Debian-basierten System. Der verteilte Betrieb ist unter _Variationen_ beschrieben.
+Dieser Artikel beschreibt den Empfang von Temperatur/Feuchte-Sendern in FHEM. Dabei liegt der Fokus auf dem einfachsten Fall: Hard- und Software laufen gemeinsam auf einem Debian-basierten System. Der verteilte Betrieb ist ebenso möglich und unter _Variationen_ beschrieben.
 
 ## Hardware-Voraussetzungen
 * 1 DVB-T-USB-Stick mit RTL2832-Chip (erhältlich für ca. 12€)
@@ -59,8 +59,8 @@ Durch die Installation wird Mosquitto automatisch als System-Dienst registriert 
 1. Die Nachricht erscheint als Ausgabe auf der Konsole.
 1. Beenden des Empfängers
 ```
-$ mosquitto_sub -t /examples/test-topic &
-$ mosquitto_pub -t /examples/test-topic -m Test-Nachricht
+$ mosquitto_sub -t examples/test-topic &
+$ mosquitto_pub -t examples/test-topic -m Test-Nachricht
 Test-Nachricht
 $ kill %%
 ```
