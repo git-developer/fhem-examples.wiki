@@ -153,7 +153,7 @@ Mit etwas Glück liefern die Default-Parameter bereits gute Ergebnisse. Je nach 
     ```
     #!/bin/bash
     TFREC_HOME=/opt/tfrec
-    "$TFREC_HOME/tfrec" -T 1 -g 13 -t 1000 -q -e "$TFREC_HOME/publish-tfrec-to-mqtt.sh"
+    "exec $TFREC_HOME/tfrec" -T 1 -g 13 -t 1000 -q -e "$TFREC_HOME/publish-tfrec-to-mqtt.sh"
     ```
 1. Test
     1. Starten des Empfängers im Hintergrund
