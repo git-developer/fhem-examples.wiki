@@ -182,7 +182,9 @@ Mit etwas Glück liefern die Default-Parameter bereits gute Ergebnisse. Je nach 
     [Service]
     Type=simple
     ExecStart=/opt/tfrec/run-tfrec.sh
-    
+    Restart=on-failure
+    RestartSec=5
+
     [Install]
     WantedBy=multi-user.target
     ```
