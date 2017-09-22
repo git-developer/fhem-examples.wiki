@@ -108,13 +108,9 @@ $ kill %%
 
 ### tfrec
 #### Herunterladen
-Der aktuelle Stand befindet sich grundsätzlich auf Github in [baycom/tfrec](https://github.com/baycom/tfrec/). Der beim Verfassen dieses Artikels aktuelle Stand (Commit [c68b748](https://github.com/baycom/tfrec/commit/c68b7485e7003f63d2fcc68970564b6829198d1c) vom 25.03.2017) enthält aber einen Fehler, durch den nach einigen Stunden keine Daten mehr empfangen werden ([Details](https://www.mikrocontroller.net/topic/417740#5044129)). Der Fehler ist im Github-Repository [git-developer/tfrec](https://github.com/git-developer/tfrec) behoben.
-* Mit git:
-    * `git clone https://github.com/baycom/tfrec/` bzw.
-    * `git clone https://github.com/git-developer/tfrec/`
-* Ohne git: Download und Entpacken des aktuellen ZIP-Archivs
-    * aus dem [Original-Repository](https://github.com/baycom/tfrec/archive/master.zip) bzw.
-    * [inkl. Fehlerkorrektur](https://github.com/git-developer/tfrec/archive/master.zip)
+Der aktuelle Stand befindet sich auf Github in [baycom/tfrec](https://github.com/baycom/tfrec/).
+* Mit git: `git clone https://github.com/baycom/tfrec/`
+* Ohne git: Download und Entpacken des [aktuellen ZIP-Archivs](https://github.com/baycom/tfrec/archive/master.zip)
 #### Bauen
 Das Vorgehen ist unter [Installation](https://github.com/baycom/tfrec#installation) beschrieben. Kurzform:
 1. Abhängigkeiten installieren: `sudo apt-get install librtlsdr-dev libusb-1.0-0-dev`
@@ -230,7 +226,7 @@ define expandjson_mqtt_klima expandJSON mqtt_klima_.+.json:.{.*}
 
 ## Bekannte Probleme
 * [tfrec-Probleme](https://github.com/baycom/tfrec#troubleshooting)
-* [Beschreibung des Triggerlevel-Problems](https://www.mikrocontroller.net/topic/417740#5044129)
+* [Beschreibung des (behobenen) Triggerlevel-Problems](https://www.mikrocontroller.net/topic/417740#5044129)
 
 ## Variationen
 ### Verteiltes System
@@ -245,7 +241,6 @@ define expandjson_mqtt_klima expandJSON mqtt_klima_.+.json:.{.*}
 
 ## Links
 * [tfrec](https://github.com/baycom/tfrec)
-* [Beschreibung des Triggerlevel-Problems](https://www.mikrocontroller.net/topic/417740#5044129)
-* [tfrec mit Triggerlevel-Patch](https://github.com/git-developer/tfrec)
+* [Thread zu tfrec im mikrocontroller.net-Forum](https://www.mikrocontroller.net/topic/417740)
 * [Mosquitto](https://mosquitto.org/)
 * [FHEM](https://fhem.de/)
