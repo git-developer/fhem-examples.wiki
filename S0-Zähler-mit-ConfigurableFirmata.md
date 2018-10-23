@@ -34,10 +34,11 @@ define counter FRM_IN 11
 attr   counter internal-pullup on
 attr   counter count-mode falling
 attr   counter event-min-interval power:1
-attr   counter stateFormat time
+attr   counter oldreadings time
+attr   counter stateFormat power
 attr   counter userReadings\
-                   time:reading:.off  { use Time::HiRes qw(time);; time();; },\
-                   power:reading:.off { use Time::HiRes qw(time);; sprintf("%.2f", 3600 / (time() - OldValue("counter"))) . " W";; }
+                   time:reading:.off  { Time::HiRes::time() },\
+                   power:time:.+ { sprintf("%.2f W", 3600 / (ReadingsVal('counter', 'time', undef) - OldReadingsVal('counter', 'time', undef))) }
 ```
 
 ##### Attribut `internal-pullup`
@@ -49,27 +50,26 @@ Dieses Attribut begrenzt den Zähler auf 1 Zählvorgang pro Sekunde. Das entspri
 ##### userReading `time`
 Das userReading `time` reagiert auf FHEM-Benachrichtigungen, die auf den regulären Ausdruck `reading:.off` passen (`.` steht für 1 beliebiges Zeichen, also z.B. auch 1 Leerzeichen). Diese Benachrichtigungen werden vom Firmata-Modul versendet, sobald vom Arduino ein `LOW`-Signal (0 V) eintrifft. `HIGH`-Signale hingegen werden ignoriert. Im Sketch `ConfigurableFirmata` wird ein `LOW` immer nur gesendet, wenn der vorige Wert `HIGH` war, das entspricht also einer fallenden Flanke.
 
-`use Time::HiRes qw(time);;` erlaubt die Mikrosekunden-genaue Abfrage der Zeit über das Perl-Modul `Time`, ansonsten wäre der Zeitstempel nur sekundengenau.
+`Time::HiRes::time()` ruft den aktuellen Zeitstempel Mikrosekunden-genau vom System ab. Dieser Wert wird im Reading gespeichert.
 
-`time();;` ruft den aktuellen Zeitstempel vom System ab. Dieser Wert wird im Reading gespeichert.
-
-Wichtig ist auch die Zeile `attr counter stateFormat time`. Diese belegt den *state* des Gerätes `counter` mit dem userReading `time`. Der state ist gewissermaßen das Haupt-Reading; ich nutze hier aus, dass für den state nicht nur auf den aktuellen Wert, sondern auch auf den vorigen Wert zugegriffen werden kann.
+Die Zeile `attr counter oldreadings time` bewirkt, dass für `time` nicht nur auf den aktuellen Wert, sondern auch auf den vorigen Wert zugegriffen werden kann.
 
 ##### userReading `power`
-Das userReading `power` reagiert auf dieselben FHEM-Benachrichtigungen wie `time`, also auf fallende Flanken. Auch hier wird zunächst die Genauigkeit des Zeitstempels erhöht. Dann wird der Wert für `power` berechnet:
+Das userReading `power` reagiert auf Änderungen von `time`. Der Wert für `power` wird wie folgt berechnet:
 
-* `OldValue("counter")`: den vorigen state laden; state enthält den Wert des userReadings `time`, das ergibt also den Zeitstempel der letzten fallenden Flanke.
-* Die aktuelle Zeit bestimmen und die Differenz bilden; damit haben wir die Dauer zwischen zwei fallenden Flanken in Sekunden, z.B. `2.345`
-* Berechnung des Stromverbrauchs. Der Stromzähler gibt 1 Signal pro Wh ab, also 1000 Signale pro kWh; eine Stunde hat 3600 Sekunden. Aus der gemessenen Dauer (x Sekunden) berechne ich die momentane Leistung p in kW:
+* `OldReadingsVal('counter', 'time', undef)`: den vorigen Wert des userReadings `time` laden, das ergibt also den Zeitstempel der letzten fallenden Flanke.
+* Den aktuellen Wert des userReadings `time` laden und die Differenz bilden; damit haben wir die Dauer zwischen zwei fallenden Flanken in Sekunden, z.B. `2.345`
+* Berechnung des Stromverbrauchs. Der Stromzähler gibt 1 Signal pro Wh ab, also 1000 Signale pro kWh; eine Stunde hat 3600 Sekunden. Aus der gemessenen Dauer (x Sekunden) berechne ich die momentane Leistung `p` in W:
 ```
-    p kW = 1 Wh / x s
-<=> p kW = 3600 Wh / x * 3600s
-<=> p kW = 3,6 kWh / x * 1h
-<=> p kW = 3,6 kW / x
-<=> p = 3,6/x
+    p W = 1 Wh / x s
+<=> p W = 3600 Wh / x * 3600s
+<=> p W = 3,6 kWh / x * 1h
+<=> p W = 3,6 kW / x
+<=> p W = 3600 W / x
+<=> p = 3600 / x
 ```
 * `sprintf("%.2f", `...: Das Ergebnis wird bei 2 Nachkommastellen abgeschnitten und in einen String umgewandelt.
-* `" W"`: Einheit ergänzen (falls man später vielleicht mal auf kWh umstellt)
+* `" W"`: Einheit ergänzen (falls man später vielleicht mal auf kW umstellt)
 
 #### Diagramm
 Definition eines Diagramms unter Verwendung der Datei `www/gplot/my_leistung_energie.gplot` (siehe unten):
@@ -100,6 +100,9 @@ Vorteile:
 * FHEM kann auch auf dem Raspberry Pi laufen
 * Alle Pins unterstützen Interrupts 
 
+Nachteile:
+* Je nach Auslastung reagiert ein Raspberry Pi nicht sofort auf Signale, sodass die Zeitstempel verfälscht sein können
+
 Beispiel-Konfiguration:
 ```
 define counter RPI_GPIO 26
@@ -109,8 +112,8 @@ attr   counter interrupt falling
 attr   counter event-min-interval power:1
 attr   counter stateFormat time
 attr   counter userReadings\
-                   time:reading:.off  { use Time::HiRes qw(time);; time();; },\
-                   power:reading:.off { use Time::HiRes qw(time);; sprintf("%.2f", 3600 / (time() - OldValue("counter"))) . " W";; }
+                   time:reading:.off  { Time::HiRes::time() },\
+                   power:time:.+ { sprintf("%.2f W", 3600 / (ReadingsVal('counter', 'time', undef) - OldReadingsVal('counter', 'time', undef))) }
 ```
 
 ## Bekannte Probleme
@@ -166,53 +169,53 @@ trigger erzeugung_zaehler
 # Aktueller Stromverbrauch
 ##
 define zaehler_haushalt_jetzt Dummy
-attr zaehler_haushalt_jetzt room Aktuell
-attr zaehler_haushalt_jetzt alias Stromverbrauch (aktuell) 
+attr   zaehler_haushalt_jetzt room Aktuell
+attr   zaehler_haushalt_jetzt alias Stromverbrauch (aktuell) 
 define zaehler_haushalt_jetzt_erzeugung at +*00:01 { my $power = 12 * countLogEntries("300", "log_zaehler", "4:::");; fhem("set zaehler_haushalt_jetzt $power W") }
-attr zaehler_haushalt_jetzt_erzeugung room Zähler
+attr   zaehler_haushalt_jetzt_erzeugung room Zähler
 
 ##
 # Zähler für den Energieverbrauch des gesamten Haushaltes
 ##
 define energie_haushalt Dummy
-attr energie_haushalt room Zähler
+attr   energie_haushalt room Zähler
 
 ##
 # Log für den Energieverbrauch des gesamten Haushaltes
 ##
 define log_energie FileLog %L/energie_%Y.log energie_haushalt.*
-attr log_energie room Zähler
+attr   log_energie room Zähler
 
 ##
 # Ermittlung des Energieverbrauches pro Tag für den gesamten Haushalt
 ##
 define ermittlung_energie_haushalt_tag at *23:59:00 { my $c = countLogEntries("86400", "log_zaehler", "4:::");; fhem("set energie_haushalt day $c Wh") }
-attr ermittlung_energie_haushalt_tag room Zähler
+attr   ermittlung_energie_haushalt_tag room Zähler
 
 ##
 # Diagramm zur Anzeige des Energieverbrauches pro Tag für den gesamten Haushalt
 ##
 define weblink_energie_haushalt_tag SVG log_energie:my_energie:CURRENT
-attr weblink_energie_haushalt_tag alias Diagramm-Stromverbrauch-Tag
-attr weblink_energie_haushalt_tag room Monatsübersicht
-attr weblink_energie_haushalt_tag fixedrange month
-attr weblink_energie_haushalt_tag label "Energie (Wh) | ⌀ $data{avg1}"
-attr weblink_energie_haushalt_tag title "Haushalt"
-attr weblink_energie_haushalt_tag plotfunction 4:energie_haushalt.day::
+attr   weblink_energie_haushalt_tag alias Diagramm-Stromverbrauch-Tag
+attr   weblink_energie_haushalt_tag room Monatsübersicht
+attr   weblink_energie_haushalt_tag fixedrange month
+attr   weblink_energie_haushalt_tag label "Energie (Wh) | ⌀ $data{avg1}"
+attr   weblink_energie_haushalt_tag title "Haushalt"
+attr   weblink_energie_haushalt_tag plotfunction 4:energie_haushalt.day::
 
 ##
 # Ermittlung des Energieverbrauches pro Woche für den gesamten Haushalt
 ##
 define ermittlung_energie_haushalt_woche at *23:59:10 { if ($wday==0) { my $c = sumLogEntries("604800", "log_energie", "4:energie_haushalt.day::");; fhem("set energie_haushalt week $c Wh") } }
-attr ermittlung_energie_haushalt_woche room Zähler
+attr   ermittlung_energie_haushalt_woche room Zähler
 
 ##
 # Automatischer Reset von Firmata, falls die Verbindung zum Arduino dauerhaft verloren geht
 ##
 define firmata_disconnected_listener notify firmata:DISCONNECTED.* { Log(3, "firmata was disconnected, waiting 15 seconds for automatic reset...");; fhem "define firmata_reconnector at +00:00:15 trigger firmata_reconnect";; fhem "attr firmata_reconnector room Zähler" }
-attr firmata_disconnected_listener room Zähler
+attr   firmata_disconnected_listener room Zähler
 define firmata_reconnect notify firmata_reconnect { my $v = Value("firmata");; if ($v eq "disconnected") { Log(3, "firmata is still disconnected, now resetting");; fhem "set firmata reset" } else { Log(3, "No need to reset firmata: state is <$v>");; } }
-attr firmata_reconnect room Zähler
+attr   firmata_reconnect room Zähler
 ```
 
 ##### Erläuterung
@@ -232,23 +235,34 @@ sub myUtils_Initialize() {
   my ($hash) = @_;
 }
 
-sub createCounter($$$$$$) {
+sub createCounter {
   my ($device_id, $pin, $name, $logdevice, $plotroom, $sortby) = @_;
   my $counter_id = "counter_$device_id";
 
   fhem "define $counter_id FRM_IN $pin";
-  fhem "attr $counter_id alias Stromzähler-$name";
-  fhem "attr $counter_id internal-pullup on";
-  fhem "attr $counter_id room Zähler";
-  fhem "attr $counter_id stateFormat time";
-  fhem "attr $counter_id count-mode falling";
-  fhem "attr $counter_id event-min-interval power:1";
-  fhem "attr $counter_id userReadings time:reading:.off { use Time::HiRes qw(time);; time();; }, power:reading:.off { use Time::HiRes qw(time);; sprintf(\"%.2f\", 3600 / (time() - OldValue(\"$counter_id\"))) . \" W\";; }";
+  fhem "attr   $counter_id internal-pullup on";
+  fhem "attr   $counter_id count-mode falling";
+  fhem "attr   $counter_id event-min-interval power:1";
+  fhem "attr   $counter_id oldreadings time";
+  fhem "attr   $counter_id userReadings time:reading:.off { Time::HiRes::time() }, power:time:.+ { sprintf('%.2f W', 3600 / (ReadingsVal('$counter_id', 'time', undef) - OldReadingsVal('$counter_id', 'time', undef))) }";
+  fhem "attr   $counter_id stateFormat { getCounterStateFormat('$counter_id') }";
+  fhem "attr   $counter_id alias Stromzähler $name";
+  fhem "attr   $counter_id room Zähler";
   
   createWeblink($device_id, $counter_id, $name, $logdevice, $plotroom, $sortby);
 }
 
-sub createWeblink($$$$$$) {
+sub getCounterStateFormat {
+  my ($device) = @_;
+  my $reading = 'power';
+  my $value = sprintf("%.0f", ReadingsNum($device, $reading, undef));
+  my $age   = sprintf("%.0f", ReadingsAge($device, $reading, undef) / 60);
+  return "< 1 W" if ($age >= 60);
+  return "$value W" if ($age < 5);
+  return sprintf("< %.0f W", 60 / $age);
+}
+
+sub createWeblink {
   my ($device_id, $counter_id, $name, $logdevice, $room, $sortby) = @_;
   my $diagram_id = "weblink_$device_id";
 
@@ -261,13 +275,13 @@ sub createWeblink($$$$$$) {
   fhem "attr $diagram_id plotfunction 4:$counter_id.power::\$fld[3]>3600?0:\$fld[3] 4:$counter_id.power::\$cnt[0]";
 }
 
-sub countLogEntries($$$) {
+sub countLogEntries {
  my ($offset, $logfile, $cspec) = @_;
  my $count = getLogEntries($offset, $logfile, $cspec);
  return $count;
 }
 
-sub sumLogEntries($$$) {
+sub sumLogEntries {
  my ($offset, $logfile, $cspec) = @_;
  my @entries = getLogEntries($offset, $logfile, $cspec);
  my $sum = 0;
@@ -280,7 +294,7 @@ sub sumLogEntries($$$) {
  return $sum;
 }
 
-sub getLogEntries($$$) {
+sub getLogEntries {
  my ($offset, $logfile, $cspec) = @_;
  my $start = strftime("%Y-%m-%d_%H:%M:%S", localtime(time()-$offset));
  my $end   = strftime("%Y-%m-%d_%H:%M:%S", localtime());
