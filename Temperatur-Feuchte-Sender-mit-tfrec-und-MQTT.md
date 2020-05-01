@@ -1,5 +1,13 @@
 # Temperatur/Feuchte-Sender mit tfrec und MQTT
 
+***
+
+**Update (Mai 2020)**
+
+Mit [tfrec-mqtt](https://github.com/git-developer/tfrec-mqtt) steht ein Docker-Image zur Verfügung, das die Software-Installation deutlich vereinfacht.
+
+***
+
 Dieser Artikel beschreibt den Empfang von Temperatur/Feuchte-Sendern in FHEM. Dabei liegt der Fokus auf dem einfachsten Fall: Hard- und Software laufen gemeinsam auf einem Debian-basierten System. Der verteilte Betrieb ist ebenso möglich und unter _Variationen_ beschrieben.
 
 ## Hardware-Voraussetzungen
